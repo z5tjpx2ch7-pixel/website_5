@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heal the Earth, Heal Ourselves 🌍</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Noto Sans KR", sans-serif;
+    }
+    body {
+      background: linear-gradient(to bottom right, #b2f0e6, #c9eaf3);
+      color: #023047;
+      overflow-x: hidden;
+      height: 100vh;
+    }
+
+    /* 배경 입자 애니메이션 */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(white 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: float 15s linear infinite;
+      opacity: 0.2;
+      z-index: -1;
+    }
+    @keyframes float {
+      from { background-position: 0 0; }
+      to { background-position: 100px 100px; }
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 0;
+    }
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #00796b;
+    }
+    header p {
+      font-size: 1.2rem;
+      color: #015c52;
+    }
+
+    section {
+      padding: 40px 10%;
+      background: rgba(255,255,255,0.8);
+      margin: 40px auto;
+      border-radius: 15px;
+      max-width: 1000px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #00796b;
+      margin-bottom: 20px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 800px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .news-card {
+      background: #e0f7fa;
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    .input-box {
+      text-align: center;
+      margin: 20px 0;
+    }
+    input, textarea, select {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      width: 80%;
+    }
+    button {
+      background-color: #00796b;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #009688;
+    }
+
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+    .gallery img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #00796b;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      width: 80%;
+      max-width: 400px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #004d40;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>HEAL THE EARTH, HEAL OURSELVES 🌍</h1>
+    <p>환경이 건강해야, 인간도 건강하다.</p>
+  </header>
+
+  <!-- 환경 데이터 시각화 -->
+  <section>
+    <h2>📊 환경 데이터 시각화</h2>
+    <canvas id="dataChart"></canvas>
+  </section>
+
+  <!-- 뉴스 요약 섹션 -->
+  <section>
+    <h2>📰 오늘의 환경보건 뉴스</h2>
+    <div class="news-card">🌍 WHO, 대기오염으로 인한 조기 사망 700만 명 보고</div>
+    <div class="news-card">💧 미세플라스틱, 인체 장기에서 검출…신진대사 영향 우려</div>
+    <div class="news-card">🌱 녹색 공간 확충이 시민 정신건강 개선에 도움</div>
+  </section>
+
+  <!-- 건강 기록 -->
+  <section>
+    <h2>💊 나의 건강 상태 기록하기</h2>
+    <div class="input-box">
+      <input type="text" id="name" placeholder="이름">
+      <input type="number" id="age" placeholder="나이">
+      <textarea id="condition" rows="3" placeholder="오늘의 건강 상태를 입력하세요"></textarea><br>
+      <button onclick="recordHealth()">기록하기</button>
+    </div>
+    <p id="feedback" style="text-align:center; font-weight:bold; margin-top:10px;"></p>
+  </section>
+
+  <!-- 실천 인증 갤러리 -->
+  <section>
+    <h2>📸 나의 실천 인증하기</h2>
+    <div class="input-box">
+      <input type="file" accept="image/*" id="imgUpload">
+      <button onclick="addImage()">업로드</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- 환경 퀴즈 -->
+  <section>
+    <h2>🧠 나의 환경 지수 알아보기</h2>
+    <div id="quiz">
+      <p>1️⃣ 대중교통을 주로 이용하나요?</p>
+      <select id="q1">
+        <option value="2">예</option>
+        <option value="0">아니요</option>
+      </select>
+      <p>2️⃣ 일회용품 사용을 줄이려 노력하나요?</p>
+      <select id="q2">
+        <option value="2">예</option>
+        <option value="0">아니요</option>
+      </select>
+      <p>3️⃣ 환경 관련 뉴스나 정보를 자주 찾아보나요?</p>
+      <select id="q3">
+        <option value="2">예</option>
+        <option value="0">아니요</option>
+      </select><br>
+      <button onclick="checkScore()">결과 보기</button>
+      <p id="scoreResult" style="text-align:center; font-weight:bold;"></p>
+    </div>
+  </section>
+
+  <!-- 후원 -->
+  <section style="text-align:center;">
+    <h2>💖 환경보건 프로젝트 후원하기</h2>
+    <p>당신의 후원이 더 깨끗한 세상을 만듭니다.</p>
+    <button onclick="openModal()">후원하기</button>
+  </section>
+
+  <div id="donateModal" class="modal">
+    <div class="modal-content">
+      <h2>🌱 후원 감사합니다</h2>
+      <p>당신의 후원이 지구와 건강을 지킵니다.</p>
+      <button onclick="window.open('https://www.buymeacoffee.com','_blank')">☕ 후원 페이지로 이동</button><br>
+      <button onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+
+  <footer>© 2025 Heal the Earth Project | Designed by 박고균</footer>
+
+  <!-- JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // 환경 데이터 그래프 (가상 데이터)
+    const ctx = document.getElementById('dataChart');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['월', '화', '수', '목', '금', '토', '일'],
+        datasets: [{
+          label: '공기질 지수 (AQI)',
+          data: [55, 60, 48, 70, 65, 50, 45],
+          borderColor: '#00796b',
+          tension: 0.3,
+          fill: true,
+          backgroundColor: 'rgba(0,121,107,0.1)'
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    // 건강 기록 & 피드백
+    function recordHealth() {
+      const condition = document.getElementById('condition').value;
+      const feedback = document.getElementById('feedback');
+      if (!condition) {
+        feedback.innerText = "건강 상태를 입력해주세요!";
+        feedback.style.color = "red";
+        return;
+      }
+      if (condition.includes("두통") || condition.includes("피로")) {
+        feedback.innerText = "오늘은 충분한 휴식이 필요해요 💆‍♀️";
+      } else if (condition.includes("좋")) {
+        feedback.innerText = "컨디션이 좋네요! 맑은 공기와 함께 활기찬 하루 💚";
+      } else {
+        feedback.innerText = "기록 완료! 몸의 변화를 꾸준히 관찰해보세요.";
+      }
+      feedback.style.color = "#00796b";
+    }
+
+    // 갤러리
+    function addImage() {
+      const fileInput = document.getElementById('imgUpload');
+      const gallery = document.getElementById('gallery');
+      if (fileInput.files.length > 0) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(fileInput.files[0]);
+        gallery.appendChild(img);
+      }
+    }
+
+    // 퀴즈
+    function checkScore() {
+      let total = Number(q1.value) + Number(q2.value) + Number(q3.value);
+      const result = document.getElementById('scoreResult');
+      if (total >= 5) result.innerText = "🌿 훌륭해요! 당신의 환경 지수는 90점 이상!";
+      else if (total >= 3) result.innerText = "🌼 좋은 편이에요. 조금만 더 노력해요!";
+      else result.innerText = "🌍 환경을 위해 작은 실천을 시작해봐요!";
+    }
+
+    // 후원 모달
+    function openModal() {
+      document.getElementById('donateModal').style.display = 'flex';
+    }
+    function closeModal() {
+      document.getElementById('donateModal').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
